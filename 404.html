@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<meta name="robots" content="noindex" />
+<title>走错机器了 · CJC ARCADE</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+<style>
+  .lost { min-height: 100svh; display: grid; place-items: center; padding: 40px 22px; position: relative; z-index: 2; }
+  .lost__panel {
+    width: min(520px, 100%); padding: 52px 34px 42px; text-align: center;
+    border-radius: 26px;
+    background: linear-gradient(168deg, rgba(255, 226, 190, .1), rgba(40, 18, 10, .94));
+    border: 1px solid rgba(255, 190, 140, .2);
+    box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 240, 220, .22);
+  }
+  .lost__code { font-size: 10px; letter-spacing: .34em; color: rgba(255, 200, 160, .5); }
+  .lost__panel h1 {
+    margin: 16px 0 12px;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 6vw, 2.6rem);
+    font-weight: 500;
+    background: linear-gradient(178deg, #fff8ea, #ffd9a0 55%, #ff8a3d);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lost__panel p { font-size: 13.5px; line-height: 1.9; color: var(--muted); }
+  .lost__actions { margin-top: 26px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="bg__glow"></div>
+  <div class="bg__grid"></div>
+  <div class="bg__grain"></div>
+</div>
+<main class="lost">
+  <div class="lost__panel">
+    <p class="lost__code">ERROR · 404</p>
+    <h1>这台机器不在这里</h1>
+    <p>你要找的页面不存在。<br />街机厅只有两台机器，都在门口。</p>
+    <div class="lost__actions">
+      <a class="btn btn--primary" href="/" style="display:inline-flex;align-items:center;padding:13px 22px;border-radius:99px;font-size:13.5px;font-weight:600;color:#2a0d04;background:linear-gradient(180deg,#fff6e2,#ffd89a 48%,#ffb062)">回街机厅</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

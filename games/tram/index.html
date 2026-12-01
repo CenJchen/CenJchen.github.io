@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0b0604" />
+<title>为了偷电车 · CJC ARCADE</title>
+<meta name="description" content="俯视角自动射击生存 Roguelike：走位、捡经验、三选一，撑到 BOSS。" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="./style.css?v=4" />
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="cv" aria-label="为了偷电车 游戏画面"></canvas>
+
+  <!-- HUD -->
+  <div class="hud" id="hud">
+    <div class="hud__left">
+      <div class="hp">
+        <div class="hp__bar"><i id="hpFill"></i></div>
+        <div class="hp__meta"><span id="hpText">100 / 100</span><span class="hp__lvl" id="lvlText">Lv.1</span></div>
+      </div>
+    </div>
+
+    <div class="hud__center">
+      <div class="timer" id="timer">03:00</div>
+      <div class="timer__hint" id="timerHint">撑到 00:00</div>
+    </div>
+
+    <div class="hud__right">
+      <div class="score"><span>得分</span><b id="scoreText">0</b></div>
+      <button class="iconbtn" id="pauseBtn" aria-label="暂停">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="3.5" height="14" rx="1.2"/></svg>
+      </button>
+    </div>
+
+    <div class="xp" aria-hidden="true">
+      <div class="xp__bar"><i id="xpFill"></i></div>
+      <span class="xp__label" id="xpText">0 / 6</span>
+    </div>
+  </div>
+
+  <!-- 移动端摇杆 -->
+  <div class="stick" id="stick" aria-hidden="true">
+    <div class="stick__base"><div class="stick__knob" id="stickKnob"></div></div>
+  </div>
+  <button class="dashbtn" id="dashBtn" aria-label="闪避"><span>闪避</span><i id="dashCd"></i></button>
+
+  <div class="desk-hint" id="deskHint">WASD 移动 · Shift 闪避 · 自动开火 · 空格暂停</div>
+
+  <!-- 教程 -->
+  <div class="overlay is-open" id="tutorial">
+    <div class="panel panel--tut">
+      <p class="kicker">TUTORIAL · 01 / 02</p>
+      <h2>别碰敌人，<em>活得久一点</em></h2>
+      <ul class="tut-list">
+        <li><b>移动</b><span>WASD / 方向键；手机用左下摇杆。地图无限生成，右下角小地图看坐标。</span></li>
+        <li><b>开火</b><span>全自动锁定最近的敌人；Shift 或右下按钮短距离闪避，期间不会受伤。</span></li>
+        <li><b>成长</b><span>击杀掉经验，升级后从三张卡里挑一张。</span></li>
+        <li><b>目标</b><span>03:00 前不死；02:30 会出现 BOSS。走得越远，地图越不一样。</span></li>
+      </ul>
+      <div class="panel__actions">
+        <button class="btn btn--primary" id="tutNext">下一页 →</button>
+        <button class="btn btn--ghost" id="tutSkip">跳过教程</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="tutorial2">
+    <div class="panel panel--tut">
+      <p class="kicker">TUTORIAL · 02 / 02</p>
+      <h2>三选一，<em>选得贪一点</em></h2>
+      <ul class="tut-list">
+        <li><b>攻速 / 弹数</b><span>输出最直接的提升，前期优先。</span></li>
+        <li><b>穿透 / 弹射</b><span>怪多的时候，一发能打好几个。</span></li>
+        <li><b>生命 / 回血</b><span>活得久才有输出，别硬撑。</span></li>
+        <li><b>暂停</b><span>空格或右上角按钮。死了按 R 直接重开。</span></li>
+      </ul>
+      <div class="panel__actions">
+        <button class="btn btn--primary" id="tutStart">开始游戏</button>
+        <button class="btn btn--ghost" id="tutSkip2">跳过教程</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 升级三选一 -->
+  <div class="overlay" id="upgrade">
+    <div class="upgrade">
+      <p class="kicker">LEVEL UP</p>
+      <h2 class="upgrade__title">选一项强化</h2>
+      <div class="cards" id="cards"></div>
+      <p class="upgrade__hint">按 1 / 2 / 3 也可以选</p>
+    </div>
+  </div>
+
+  <!-- 暂停 -->
+  <div class="overlay" id="pause">
+    <div class="panel">
+      <p class="kicker">PAUSED</p>
+      <h2>喘口气</h2>
+      <p class="panel__text">计时暂停，敌人也停着。</p>
+      <div class="panel__actions">
+        <button class="btn btn--primary" id="resumeBtn">继续</button>
+        <button class="btn btn--ghost" id="restartBtn">重新开始</button>
+        <a class="btn btn--ghost" href="/">回街机厅</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结算 -->
+  <div class="overlay" id="result">
+    <div class="panel panel--result">
+      <p class="kicker" id="resultKicker">GAME OVER</p>
+      <h2 id="resultTitle">被留下了</h2>
+      <div class="result-grid">
+        <div><span>得分</span><b id="rScore">0</b></div>
+        <div><span>存活</span><b id="rTime">00:00</b></div>
+        <div><span>击败</span><b id="rKills">0</b></div>
+        <div><span>等级</span><b id="rLevel">1</b></div>
+      </div>
+      <p class="result__note" id="rNote"></p>
+      <div class="panel__actions">
+        <button class="btn btn--primary" id="againBtn">再来一局</button>
+        <a class="btn btn--ghost" href="/">回街机厅</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="./game.js?v=5"></script>
+</body>
+</html>

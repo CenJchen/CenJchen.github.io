@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<title>入口 · CJC ARCADE</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; display: grid; place-items: center;
+    background: radial-gradient(120% 90% at 50% 0%, #1d120a, #0a0604 70%);
+    color: #fff2e2; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 24px;
+  }
+  .box { width: min(560px, 100%); }
+  h1 { font-size: 24px; margin: 0 0 6px; font-weight: 600; }
+  p.sub { margin: 0 0 22px; font-size: 13px; color: rgba(255,220,190,.55); line-height: 1.7; }
+  .row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; margin-bottom: 10px; border-radius: 14px;
+    border: 1px solid rgba(255,190,140,.16);
+    background: rgba(255,190,140,.05);
+    text-decoration: none; color: inherit;
+  }
+  .row:active { background: rgba(255,190,140,.12); }
+  .row .name { flex: 1; }
+  .row .name b { display: block; font-size: 14px; }
+  .row .name span { font-size: 11px; color: rgba(255,200,160,.5); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #555; flex: 0 0 auto; }
+  .dot.ok { background: #5ef2b0; box-shadow: 0 0 10px rgba(94,242,176,.8); }
+  .dot.bad { background: #ff5a5a; }
+  .dot.testing { background: #ffb45e; }
+  .manual { margin-top: 22px; font-size: 12px; color: rgba(255,220,190,.5); line-height: 1.9; }
+  code { background: rgba(255,255,255,.08); padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>正在进入街机厅</h1>
+  <p class="sub">当前这条线路是可用的，正在跳转。下面几个是同内容的备用入口，打不开时可以换一条。</p>
+  <div id="list"></div>
+  <div class="manual">
+    如果全部超时：说明当前网络到这些 CDN 都不通。需要一台中国大陆可访问的服务器（备案 CDN 或香港 VPS）。
+  </div>
+</div>
+<script>
+(function () {
+  var ORIGINS = [
+    { name: "GitHub Pages（当前）", desc: "Fastly 网络 · 镜像本体", url: "./index.html" },
+    { name: "outworld.top", desc: "Cloudflare Workers · 原始站点", url: "https://outworld.top/" },
+    { name: "raw.githack", desc: "Cloudflare 代理 · 备用", url: "https://raw.githack.com/CenJchen/CenJchen.github.io/main/single/index.html" }
+  ];
+  var list = document.getElementById("list");
+  var nodes = ORIGINS.map(function (o) {
+    var a = document.createElement("a");
+    a.className = "row";
+    a.href = o.url;
+    a.innerHTML = '<span class="dot ' + (o.url === "./index.html" ? "ok" : "testing") + '"></span>' +
+      '<span class="name"><b>' + o.name + '</b><span>' + o.desc + '</span></span>';
+    list.appendChild(a);
+    return { el: a, dot: a.querySelector(".dot"), cfg: o };
+  });
+
+  // 页面既然是从 GitHub Pages 打开，说明这条线路可用 —— 直接进站
+  setTimeout(function () { location.replace("./index.html"); }, 700);
+
+  // 顺便把其他线路的状态标出来，方便手动切换
+  nodes.forEach(function (n) {
+    if (n.cfg.url === "./index.html") return;
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 3500);
+    fetch(n.cfg.url, { mode: "no-cors", cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      .then(function () { clearTimeout(timer); n.dot.className = "dot ok"; })
+      .catch(function () { clearTimeout(timer); n.dot.className = "dot bad"; });
+  });
+})();
+</script>
+</body>
+</html>

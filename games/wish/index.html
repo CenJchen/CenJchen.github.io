@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#1a0a12" />
+<title>许个愿 · CJC ARCADE</title>
+<meta name="description" content="横版忍者动作：三段连击、冲刺、手里剑、旋风斩，打到小 BOSS。" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="./style.css?v=4" />
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="cv" aria-label="许个愿 游戏画面"></canvas>
+
+  <div class="hud">
+    <div class="hud__left">
+      <div class="bars">
+        <div class="bar bar--hp"><i id="hpFill"></i><span id="hpText">100 / 100</span></div>
+        <div class="bar bar--en"><i id="enFill"></i><span id="enText">100</span></div>
+      </div>
+      <div class="skills" id="skills">
+        <div class="skill" id="sk-shuriken"><b>手里剑</b><i></i><em>U</em></div>
+        <div class="skill" id="sk-whirl"><b>旋风斩</b><i></i><em>I</em></div>
+        <div class="skill" id="sk-sub"><b>替身术</b><i></i><em>O</em></div>
+        <div class="skill" id="sk-dash"><b>突进</b><i></i><em>L</em></div>
+      </div>
+    </div>
+
+    <div class="hud__center">
+      <div class="wave" id="waveText">第 1 波</div>
+      <div class="wave-sub" id="waveSub">清空敌人</div>
+    </div>
+
+    <div class="hud__right">
+      <div class="combo" id="combo"><b>0</b><span>连击</span></div>
+      <button class="iconbtn" id="pauseBtn" aria-label="暂停">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="3.5" height="14" rx="1.2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 触屏按钮 -->
+  <div class="touch" id="touch">
+    <div class="dpad">
+      <button class="tbtn tbtn--dir" data-key="left" aria-label="左">‹</button>
+      <button class="tbtn tbtn--dir" data-key="right" aria-label="右">›</button>
+    </div>
+    <div class="actions">
+      <div class="actions__row actions__row--sm">
+        <button class="tbtn tbtn--sm" data-key="shuriken">手里剑</button>
+        <button class="tbtn tbtn--sm" data-key="whirl">旋风</button>
+        <button class="tbtn tbtn--sm" data-key="sub">替身</button>
+      </div>
+      <div class="actions__row">
+        <button class="tbtn tbtn--sm" data-key="dash">冲刺</button>
+        <button class="tbtn tbtn--sm" data-key="jump">跳</button>
+        <button class="tbtn tbtn--atk" data-key="attack">攻击</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="desk-hint" id="deskHint">A / D 移动 · J 攻击 · K 跳 · L 冲刺 · U 手里剑 · I 旋风 · O 替身 · 空格暂停</div>
+
+  <!-- 教程 -->
+  <div class="overlay is-open" id="tutorial">
+    <div class="panel">
+      <p class="kicker">TUTORIAL · 01 / 02</p>
+      <h2>别被包围，<em>先手打人</em></h2>
+      <ul class="tut-list">
+        <li><b>移动</b><span>A / D 或方向键。地图无限向右延伸，场景会从树林变到屋顶、山谷、BOSS 地界。</span></li>
+        <li><b>攻击</b><span>J 连按最多三段，第三段最重、击退最远。</span></li>
+        <li><b>跳 / 冲</b><span>K 跳，L 冲刺。冲刺无敌，还能撞伤敌人。</span></li>
+        <li><b>暂停</b><span>空格或右上角。死了按 R 重开。</span></li>
+      </ul>
+      <div class="panel__actions">
+        <button class="btn btn--primary" id="tutNext">下一页 →</button>
+        <button class="btn btn--ghost" id="tutSkip">跳过教程</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="tutorial2">
+    <div class="panel">
+      <p class="kicker">TUTORIAL · 02 / 02</p>
+      <h2>三招，<em>耗的是查克拉</em></h2>
+      <ul class="tut-list">
+        <li><b>手里剑 U</b><span>直线远程，先削血再贴脸。</span></li>
+        <li><b>旋风斩 I</b><span>原地范围伤害，清小怪最好用。</span></li>
+        <li><b>替身术 O</b><span>短暂无敌并后撤，用来躲 BOSS 的重击。</span></li>
+        <li><b>连击</b><span>连得越久分越高；每 4 波来一个守卫。</span></li>
+      </ul>
+      <div class="panel__actions">
+        <button class="btn btn--primary" id="tutStart">开始游戏</button>
+        <button class="btn btn--ghost" id="tutSkip2">跳过教程</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 暂停 -->
+  <div class="overlay" id="pause">
+    <div class="panel">
+      <p class="kicker">PAUSED</p>
+      <h2>喘口气</h2>
+      <div class="panel__actions">
+        <button class="btn btn--primary" id="resumeBtn">继续</button>
+        <button class="btn btn--ghost" id="restartBtn">重新开始</button>
+        <a class="btn btn--ghost" href="/">回街机厅</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结算 -->
+  <div class="overlay" id="result">
+    <div class="panel panel--result">
+      <p class="kicker" id="resultKicker">GAME OVER</p>
+      <h2 id="resultTitle">愿望没许成</h2>
+      <div class="result-grid">
+        <div><span>得分</span><b id="rScore">0</b></div>
+        <div><span>最高连击</span><b id="rCombo">0</b></div>
+        <div><span>波次</span><b id="rWave">1</b></div>
+        <div><span>用时</span><b id="rTime">00:00</b></div>
+      </div>
+      <p class="result__note" id="rNote"></p>
+      <div class="panel__actions">
+        <button class="btn btn--primary" id="againBtn">再来一局</button>
+        <a class="btn btn--ghost" href="/">回街机厅</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+</div>
+
+<script src="./game.js?v=4"></script>
+</body>
+</html>
